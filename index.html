@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для Маши 💌</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    perspective: 1000px;
+  }
+  .stars {
+    position: fixed; inset: 0;
+    background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+      radial-gradient(2px 2px at 160px 120px, #fff, transparent),
+      radial-gradient(1px 1px at 200px 50px, #fff, transparent),
+      radial-gradient(2px 2px at 250px 160px, #fff, transparent);
+    background-size: 300px 200px;
+    animation: twinkle 4s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+
+  .envelope {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    cursor: pointer;
+    transition: transform .5s;
+  }
+  .envelope:hover { transform: scale(1.03); }
+
+  .body-env {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #f5e6d3, #e8d5b7);
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 120px solid #e8d5b7;
+    transform-origin: top;
+    transition: transform .8s ease;
+    z-index: 3;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
+  }
+  .envelope.open .flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+  .heart-seal {
+    position: absolute;
+    top: 95px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 34px;
+    z-index: 4;
+    transition: opacity .3s;
+  }
+  .envelope.open .heart-seal { opacity: 0; }
+
+  .letter {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    width: 290px;
+    height: 190px;
+    background: #fffaf0;
+    border-radius: 6px;
+    padding: 22px 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.3);
+    transform: translateY(0) scale(.95);
+    opacity: 0;
+    transition: all .9s cubic-bezier(.34,1.56,.64,1);
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .envelope.open .letter {
+    transform: translateY(-140px) scale(1);
+    opacity: 1;
+    z-index: 5;
+  }
+  .letter h1 {
+    font-size: 24px;
+    color: #c0392b;
+    margin-bottom: 10px;
+    font-weight: normal;
+  }
+  .letter p {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .letter .sign { margin-top: 12px; font-size: 13px; color: #c0392b; }
+
+  .hint {
+    position: fixed;
+    bottom: 30px;
+    color: rgba(255,255,255,.6);
+    font-size: 14px;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+  .floating-hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .fh {
+    position: absolute;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(.5); opacity: 0; }
+    10% { opacity: .8; }
+    90% { opacity: .8; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="floating-hearts" id="hearts"></div>
+
+<div class="envelope" id="env" onclick="openLetter()">
+  <div class="body-env"></div>
+  <div class="flap"></div>
+  <div class="heart-seal">❤️</div>
+  <div class="letter">
+    <h1>Маша 💕</h1>
+    <p>Ты — самое красивое, что случилось в моей жизни.<br>
+       Каждый день с тобой — как маленький праздник.<br>
+       Спасибо, что ты рядом.</p>
+    <div class="sign">С любовью ❤️</div>
+  </div>
+</div>
+
+<div class="hint" id="hint">Нажми на конверт 💌</div>
+
+<script>
+  function openLetter() {
+    const env = document.getElementById('env');
+    env.classList.add('open');
+    document.getElementById('hint').style.opacity = '0';
+    burstHearts();
+  }
+
+  // Плавающие сердечки
+  const hearts = document.getElementById('hearts');
+  const emojis = ['❤️','💖','💕','💗','💘','🌹'];
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'fh';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.animationDuration = (6 + Math.random()*6) + 's';
+    h.style.fontSize = (16 + Math.random()*20) + 'px';
+    hearts.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+  setInterval(spawnHeart, 900);
+
+  function burstHearts() {
+    for (let i = 0; i < 15; i++) {
+      setTimeout(spawnHeart, i * 100);
+    }
+  }
+</script>
+</body>
+</html>
